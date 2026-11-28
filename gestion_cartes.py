@@ -74,3 +74,56 @@ def evaluer_carte(chi) :
 
 
 
+def grille_vide(n):
+    # Carte n x n sans conducteur (phi = 0) : départ "vide" de l'optimisation
+    chi = np.zeros((n, n), dtype=int)
+    return chi
+
+
+def carte_reference(chemin="carte_test_valide.csv"):
+    # Charge la carte CSV de référence (carré central) : départ "CSV" de l'optimisation
+    chi = lire_carte(chemin)
+    if not evaluer_carte(chi):
+        raise ValueError(f"La carte de référence {chemin} n'est pas admissible")
+    return chi
+
+
+
+
+
+def verifier_conception(chemin="conception_finale.csv"):
+    chi = lire_carte(chemin)
+    ny, nx = chi.shape
+
+    # critere 1 : taille de la grille
+    regle1 = (nx - 1) % 20 == 0 and (ny - 1) % 20 == 0
+
+    # critere 2 : bande uniforme de 3 noeuds sur chaque bord
+    regle2 = True
+    for c in [1, 2]:
+        if not np.array_equal(chi[:, 0], chi[:, c]):
+            regle2 = False
+        if not np.array_equal(chi[:, -1], chi[:, -1 - c]):
+            regle2 = False
+        if not np.array_equal(chi[0, :], chi[c, :]):
+            regle2 = False
+        if not np.array_equal(chi[-1, :], chi[-1 - c, :]):
+            regle2 = False
+
+    # critere 3 : trapèzes
+    somme = 0
+    for j in range(ny - 1):
+        for i in range(nx - 1):
+            somme = somme + (chi[j, i] + chi[j, i+1] + chi[j+1, i] + chi[j+1, i+1]) * 0.25
+    phi = somme / ((nx - 1) * (ny - 1))
+    regle3 = phi <= 0.4
+
+    print("Fichier :", chemin)
+    print("Taille :", nx, "x", ny)
+    print("Règle 1 (nx-1 et ny-1 multiple de 20) :", regle1)
+    print("Règle 2 (bande uniforme de 3 noeuds)   :", regle2)
+    print("Règle 3 (phi <= 0.4) :", regle3, " phi =", round(phi, 4))
+    print("Admissible (evaluer_carte) :", evaluer_carte(chi))
+
+
+
