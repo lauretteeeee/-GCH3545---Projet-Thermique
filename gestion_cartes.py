@@ -19,9 +19,13 @@ def lire_carte(chemin) :
         rangee = []
         for v in valeurs:
             v = v.strip()
-            if v not in ("0", "1"):
-                raise ValueError(f"Ligne {num} : valeur '{v}' invalide ...")
-            rangee.append(int(v))
+            try:
+                nombre = float(v)
+            except ValueError:
+                raise ValueError(f"Ligne {num} : '{v}' n'est pas un nombre")
+            if nombre != 0 and nombre != 1:
+                raise ValueError(f"Ligne {num} : valeur {v} invalide (seuls 0 et 1 sont permis)")
+            rangee.append(int(nombre))
         carte.append(rangee)
      # toutes les lignes meme longueur
     nx = len(carte[0])
@@ -86,6 +90,7 @@ def carte_reference(chemin="carte_test_valide.csv"):
     if not evaluer_carte(chi):
         raise ValueError(f"La carte de référence {chemin} n'est pas admissible")
     return chi
+
 
 
 
