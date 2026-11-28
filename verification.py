@@ -39,10 +39,12 @@ def construire_cl_manufacturees(nx, ny, k_val, Tm, dTm_dx, dTm_dy, Lx=1.0, Ly=1.
     return cl
 
 
-def etude_convergence(chi_val, label) :
-#Exécute la convergence sur 4 grilles pour chi uniforme (0 ou 1)
-    k0 = getattr(PRM_DEFAUT, "k0", 1e-2)
-    k1 = getattr(PRM_DEFAUT, "k1", 1.0)
+def etude_convergence(chi_val, label):
+    # Exécute la convergence sur 4 grilles pour chi uniforme (0 ou 1)
+    k0 = PRM_DEFAUT.k0
+    k1 = PRM_DEFAUT.k1
+    Lx = PRM_DEFAUT.Lx
+    Ly = PRM_DEFAUT.Ly
     k_val = k1 if chi_val == 1 else k0
 
     Tm, Qm, dTm_dx, dTm_dy = generer_solution_manufacturee(k_val)
@@ -52,14 +54,14 @@ def etude_convergence(chi_val, label) :
     hs, err_L2, err_Linf = [], [], []
 
     for n in tailles:
-        h = 1.0 / (n - 1)
+        h = Lx / (n - 1)
         chi = np.full((n, n), chi_val, dtype=int)
-        cl = construire_cl_manufacturees(n, n, k_val, Tm, dTm_dx, dTm_dy)
+        cl = construire_cl_manufacturees(n, n, k_val, Tm, dTm_dx, dTm_dy, Lx=Lx, Ly=Ly)
 
         A, b = assembler_systeme(chi, cl, PRM_DEFAUT, terme_source=Qm)
         T_num = resoudre(A, b).reshape((n, n))
 
-        X, Y = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, n))
+        X, Y = np.meshgrid(np.linspace(0, Lx, n), np.linspace(0, Ly, n))
         erreur = T_num - Tm(X, Y)
 
         hs.append(h)
