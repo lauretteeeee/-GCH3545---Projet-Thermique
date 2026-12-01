@@ -1,0 +1,37 @@
+Modifications finales
+
+
+Pourquoi
+
+Problème principal (partie B). Dans opti_glouton.py, noeuds_autorises ne laisse modifier que chi[3:ny-3, 3:nx-3]. 
+Le conducteur ne peut donc jamais toucher le puits : 
+il reste toujours 3 noeuds d'isolant entre le conducteur et le puits. 
+Or la règle de l'énoncé (evaluer_carte, critère 2) exige seulement que le matériau soit uniforme sur 
+les 3 premiers noeuds de chaque bord, pas qu'il soit isolant. Placer du conducteur sur chi[j, 0:3] 
+aux lignes du puits est donc admissible (evaluer_carte renvoie True) et change tout.
+
+Gain d'un facteur environ 13 sur T_moy. À n = 41, même constat (40,3 contre 1,9). 
+Les valeurs de l'ancienne version (n = 21 : 57,30 et 57,32) dépendent aussi fortement de la grille 
+(n = 41 : 40,3 ; n = 81 : 25,6). La grille de référence reste à confirmer avec le chargé de projet : 
+c'est la constante N_REFERENCE dans optimisation.py.
+
+
+Autres problèmes corrigés :
+
+optimisation.py n'écrivait pas conception_finale.csv (seulement un .npy) alors que le rapport dit qu'il le fait.
+python verification.py ne lançait que la solution manufacturée et se terminait par un plt.show() bloquant.
+optimisation.py appelait plt.show() (bloquant) et ne calculait rien sur le temps de calcul.
+
+
+Ce qui change dans optimisation.py
+Avant	                                    Maintenant
+2 départs : grille vide, carte CSV	        3 départs : vide sans germe (l'ancienne méthode), vide + germe, carte CSV + germe
+Grille fixée à n = 21	                    Grille choisie par N_REFERENCE (81 par défaut)
+Aucun tableau	                            Tableau avec T̄, T_max, φ, temps de calcul et admissibilité
+plt.show() : une fenêtre bloque le script	Les figures sont sauvegardées sans fenêtre
+
+L'algorithme glouton lui-même (opti_glouton.py) ne change pas. Seule la carte de départ change, grâce au germe.
+
+Ce qui change dans verification.py
+Avant : python verification.py ne lançait que la solution manufacturée, puis bloquait sur plt.show().
+Maintenant : il lance la solution manufacturée, puis le bilan d'énergie, la monotonie et les deux couches, sans fenêtre bloquante. Une seule commande lance toute la vérification.
