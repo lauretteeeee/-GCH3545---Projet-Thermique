@@ -18,7 +18,7 @@ import matplotlib.pyplot as plt
 from solveur import PRM_DEFAUT, assembler_systeme, resoudre
 from conditions_limites import creer_cl_thermique, mesurer_performance
 from opti_glouton import optimiser_glouton
-from etudes_sensibilite import adapter_carte
+from etudes_sensibilites import adapter_carte
 import gestion_cartes as gc
 
 # Paramètres et fonction germe_au_puits : définis UNE seule fois, dans conception_finale.py
