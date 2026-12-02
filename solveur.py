@@ -2,6 +2,13 @@ import numpy as np
 from scipy.sparse import lil_matrix
 from scipy.sparse.linalg import spsolve
 
+"""	
+Explications fonctions :
+    - chi_vers_proprietes(chi, prm) : prend la carte des matériaux chi de dimension (ny, nx) et calcule le tableau 2D des conductivités k à partir des paramètres k0 et k1.
+	- assembler_systeme(chi, cl, prm, terme_source=None) : convertit chaque coordonnée 2D (i, j) en un indice unique m=i+n_x×j pour ranger les équations dans un système global A T = b de taille N x N (avec N = n_x×n_y). La matrice A est initialisée au format creux lil_matrix afin de la remplir facilement ligne par ligne sans gaspiller de mémoire. Une double boucle parcourt uniquement les nœuds intérieurs (i de 1 à nx-2 et j de 1 à ny-2) pour insérer les 5 coefficients issus de la discrétisation aux demi-pas, et place dans b[m] soit la source constante prm.Q, soit la fonction terme_source(x, y) lors des tests manufacturés. Enfin, elle appelle appliquer_cl (du module conditions_limites.py) pour remplir les lignes des bords et des coins.
+	- resoudre(A, b) : convertit la matrice A du format lil_matrix vers le format CSR (tocsr()), optimisé pour le calcul matriciel, puis résout le système linéaire avec la fonction directe spsolve et retourne le vecteur solution T de taille N. 
+"""
+
 # Assignation des paramètres par défaut (Tableau 2 de l'énoncé)
 class parametres():
     Lx = 1.0        # [-] Longueur du domaine en x
