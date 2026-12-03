@@ -47,7 +47,7 @@ def calculer_gradient_thermique(sol_2d, prm) :
 
      return grad_carre 
 
-def optimiser_glouton(chi_init, cl, prm, n_ajout=4, n_iter_echange=40) :
+def optimiser_glouton(chi_init, cl, prm, n_ajout=4, n_iter_echange=40, bande_libre=False) :
      """Optimise la répartition des matériaux par un algorithme glouton en 2 phases :
     1. Croissance constructive depuis chi_init jusqu'à atteindre phi <= phi_max.
     2. Affinage par échange de nœuds (1 <-> 0) à fraction phi constante.
@@ -58,6 +58,11 @@ def optimiser_glouton(chi_init, cl, prm, n_ajout=4, n_iter_echange=40) :
         - prm : objet parametres (Lx, Ly, k0, k1, Q, phi_max)
         - n_ajout : nombre de nœuds ajoutés par itération en Phase 1
         - n_iter_echange : nombre maximal d'itérations d'échange en Phase 2
+        - bande_libre : False (comportement d'origine) = la bande de 3 noeuds du bord n'est jamais
+                        modifiée. True = en Phase 1, chaque ligne de la bande de gauche (3 noeuds
+                        d'une même ligne, mis à 1 ensemble) devient un candidat comme les noeuds
+                        intérieurs. La règle de l'énoncé (3 noeuds uniformes) reste respectée.
+                        La Phase 2 ne touche jamais à ces lignes.
 
     Sorties :
         - chi_opt : meilleure carte binaire trouvée (ny, nx)
@@ -101,6 +106,14 @@ def optimiser_glouton(chi_init, cl, prm, n_ajout=4, n_iter_echange=40) :
                for i in range(nx) :
                     if autorise[j, i] and chi[j, i] == 0 :
                          candidats.append((grad_carre[j, i], j, i))
+
+        # (bande_libre) lignes de la bande de gauche : une ligne = 1 candidat, repéré par i = -1.
+        # Son gradient = le plus grand des gradients aux colonnes 1 et 2 (colonne 0 : gradient non calculé).
+        # On exclut les 3 premières et 3 dernières lignes (blocs de coin liés aux bandes du haut et du bas).
+          if bande_libre :
+               for j in range(3, ny-3) :
+                    if chi[j, 0] == 0 :
+                         candidats.append((max(grad_carre[j, 1], grad_carre[j, 2]), j, -1))
         
         # Sécurité : s'il n'y a plus aucune case libre autorisée, arrêt de la croissance
           if len(candidats) == 0 :
@@ -115,11 +128,14 @@ def optimiser_glouton(chi_init, cl, prm, n_ajout=4, n_iter_echange=40) :
           nb_a_ajouter = min(n_ajout, len(candidats))
           for k in range(nb_a_ajouter) :
                val_gradient, j_best, i_best = candidats[k]
-               chi[j_best, i_best] = 1
+               if i_best == -1 :
+                    chi[j_best, 0:3] = 1      # ligne de bande : les 3 noeuds ensemble
+               else :
+                    chi[j_best, i_best] = 1
         
         # 4. Vérifier que la nouvelle carte respecte toujours les critères (dont phi <= 0.4)
         #    Si ce dernier ajout fait dépasser la limite, on annule et on quitte la phase de croissance
-          if not evaluer_carte(chi) :
+          if not evaluer_carte(chi, prm.phi_max) :
                chi = chi_sauvegarde
                break
           
@@ -206,3 +222,16 @@ def optimiser_glouton(chi_init, cl, prm, n_ajout=4, n_iter_echange=40) :
      return chi, hist_Tmoy, hist_Tmax, hist_phi
 
 
+def germe_au_puits(chi, cl):
+    """Place du conducteur sur les 3 premiers noeuds du bord gauche, aux lignes du puits (germe FIXE).
+
+    Utilisée seulement pour la comparaison "germe fixe" de pistes_reflexions.py : avec
+    bande_libre=True l'algorithme choisit lui-même les lignes de bande, donc cette fonction
+    n'est plus nécessaire pour la conception finale.
+    Permis par l'énoncé : les 3 noeuds d'une même ligne sont égaux (chi[j,0]=chi[j,1]=chi[j,2]=1).
+    """
+    chi = chi.copy()
+    for j in range(chi.shape[0]):
+        if cl["gauche"]["type"][j] == "D":        # ligne j appartient au puits (T = 0)
+            chi[j, 0:3] = 1
+    return chi

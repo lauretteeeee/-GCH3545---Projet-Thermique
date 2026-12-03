@@ -46,7 +46,9 @@ def ecrire_carte(chemin, chi) :
     
 
 
-def evaluer_carte(chi) :
+def evaluer_carte(chi, phi_max=0.4) :
+    # phi_max : fraction maximale de conducteur (0,4 par défaut = valeur de l'énoncé ; seule
+    # l'étude de sensibilité à phi_max, dans pistes_reflexions.py, utilise une autre valeur)
     ny, nx = chi.shape
 
     # critere 1 : nx - 1 et ny - 1 multiples de 20
@@ -71,7 +73,7 @@ def evaluer_carte(chi) :
             somme = somme + (chi[j, i] + chi[j, i+1] + chi[j+1, i] + chi[j+1, i+1]) * 0.25
     phi = somme / ((nx - 1) * (ny - 1))
    
-    if phi > 0.4 :
+    if phi > phi_max :
         return False
 
     return True
@@ -129,4 +131,42 @@ def verifier_conception(chemin="conception_finale.csv"):
     print("Admissible (evaluer_carte) :", evaluer_carte(chi))
 
 
+def adapter_carte(chi, nx_cible, ny_cible):
+    """
+    Adapte une carte binaire a une grille cible par plus proche voisin.
+    (Fonction deplacee depuis etudes_sensibilites.py, car elle manipule des cartes.)
 
+    Les extremites du domaine sont conservees. Apres reechantillonnage,
+    on impose la bande uniforme de 3 noeuds sur chaque bord, comme dans
+    evaluer_carte(). La fraction phi doit ensuite etre
+    reverifiee : le reechantillonnage peut legerement la modifier.
+    """
+    chi = np.asarray(chi)
+
+    if chi.ndim != 2:
+        raise ValueError("chi doit etre un tableau 2D.")
+    if not np.all(np.isin(chi, [0, 1])):
+        raise ValueError("La carte source doit contenir uniquement 0 et 1.")
+    if nx_cible < 5 or ny_cible < 5:
+        raise ValueError("La grille cible doit avoir au moins 5 noeuds.")
+
+    ny_source, nx_source = chi.shape
+
+    ix = np.rint(np.linspace(0, nx_source - 1, nx_cible)).astype(int)
+    iy = np.rint(np.linspace(0, ny_source - 1, ny_cible)).astype(int)
+    cible = chi[np.ix_(iy, ix)].copy()
+
+    # Bandes de trois noeuds uniformes a gauche et a droite.
+    cible[:, 1] = cible[:, 0]
+    cible[:, 2] = cible[:, 0]
+    cible[:, -2] = cible[:, -1]
+    cible[:, -3] = cible[:, -1]
+
+    # Bandes de trois noeuds uniformes en bas et en haut.
+    # Cela impose egalement des blocs uniformes 3x3 aux quatre coins.
+    cible[1, :] = cible[0, :]
+    cible[2, :] = cible[0, :]
+    cible[-2, :] = cible[-1, :]
+    cible[-3, :] = cible[-1, :]
+
+    return cible.astype(int)
