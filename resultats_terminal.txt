@@ -1,0 +1,128 @@
+# =====================================================================================
+#  Code  analyse_cartes
+# =====================================================================================
+
+=== carte_test_valide.csv
+Lecture OK  21 x 21 noeuds
+Carte ADMISSIBLE
+T moyenne = 86.424   T max = 100.325   phi = 0.0625
+
+=== carte_test_non_binaire.csv
+ERREUR DE FORMAT  Ligne 11  valeur 0.5 invalide (seuls 0 et 1 sont permis)
+
+=== carte_test_invalide.csv
+Lecture OK  21 x 21 noeuds
+Carte INADMISSIBLE
+
+
+# =====================================================================================
+#  Code  optimiser_carte
+# =====================================================================================
+
+=== Optimisation sur la grille 81 x 81 (n_ajout = 8, bande libre  True) ===
+Départ  grille vide (aucun conducteur)
+
+=== Vérification du fichier carte_optimisee.csv (relu depuis le disque) ===
+Fichier  carte_optimisee.csv
+Taille  81 x 81
+Règle 1 (nx-1 et ny-1 multiple de 20)  True
+Règle 2 (bande uniforme de 3 noeuds)    True
+Règle 3 (phi = 0.4)  True  phi = 0.3996
+Admissible (evaluer_carte)  True
+
+   Performance  T_moy = 1.82641  T_max = 2.96395  phi = 0.3996
+
+Terminé en 35 s. Fichier remis  carte_optimisee.csv  figures  resultats_optimisation
+
+
+# =====================================================================================
+#  Code  verification
+# =====================================================================================
+
+--- Vérification MSM (Conducteur, k = 1.0) ---
+n= 21  h=0.05000  L2=1.493e-03  Linf=3.886e-03
+n= 41  h=0.02500  L2=3.471e-04 (p=2.10)  Linf=9.584e-04 (p=2.02)
+n= 81  h=0.01250  L2=8.394e-05 (p=2.05)  Linf=2.389e-04 (p=2.00)
+n=161  h=0.00625  L2=2.066e-05 (p=2.02)  Linf=5.968e-05 (p=2.00)
+
+--- Vérification MSM (Isolant, k = 0.01) ---
+n= 21  h=0.05000  L2=1.493e-03  Linf=3.886e-03
+n= 41  h=0.02500  L2=3.471e-04 (p=2.10)  Linf=9.584e-04 (p=2.02)
+n= 81  h=0.01250  L2=8.394e-05 (p=2.05)  Linf=2.389e-04 (p=2.00)
+n=161  h=0.00625  L2=2.066e-05 (p=2.02)  Linf=5.968e-05 (p=2.00)
+
+=== Bilan d'énergie (chi = 0 partout) ===
+n =  41  q produit = 1.000  q sortant = 0.7542  erreur = 2.458e-01
+n =  81  q produit = 1.000  q sortant = 0.8281  erreur = 1.719e-01  ordre = 0.52
+n = 161  q produit = 1.000  q sortant = 0.8791  erreur = 1.209e-01  ordre = 0.51
+n = 321  q produit = 1.000  q sortant = 0.9147  erreur = 8.526e-02  ordre = 0.50
+
+=== Monotonie (ajout de blocs de conducteur) ===
+  étape 0  0 bloc(s) de conducteur, T_moy = 91.5378
+  étape 1  1 bloc(s) de conducteur, T_moy = 88.3782
+  étape 2  2 bloc(s) de conducteur, T_moy = 87.7060
+  étape 3  3 bloc(s) de conducteur, T_moy = 85.3755
+  étape 4  4 bloc(s) de conducteur, T_moy = 85.1769
+  étape 5  5 bloc(s) de conducteur, T_moy = 83.1682
+  étape 6  6 bloc(s) de conducteur, T_moy = 82.0595
+Test réussi  T_moy ne remonte jamais.
+
+=== Deux couches (solution exacte 1D) ===
+couches selon x, n =  41  erreur relative = 2.090e-04
+couches selon x, n =  81  erreur relative = 5.182e-05  ordre = 2.01
+couches selon x, n = 161  erreur relative = 1.290e-05  ordre = 2.01
+couches selon y, n =  41  erreur relative = 2.090e-04
+couches selon y, n =  81  erreur relative = 5.182e-05  ordre = 2.01
+couches selon y, n = 161  erreur relative = 1.290e-05  ordre = 2.01
+
+
+# =====================================================================================
+#  Code  pistes_reflexions
+# =====================================================================================
+
+Carte carte_optimisee.csv  81 x 81  - grille de référence = 81
+
+=== A) Maillage  même carte, autres grilles ===
+Maillage 21x21  T_moy=9.6062, T_max=19.0414, phi=0.25375
+Maillage 41x41  T_moy=4.19363, T_max=9.12149, phi=0.284063
+Maillage 81x81  T_moy=1.82641, T_max=2.96395, phi=0.399609
+Maillage 161x161  T_moy=1.90574, T_max=3.17827, phi=0.36873
+
+=== B) Contraste k1k0  même carte ===
+Contraste 10  k0=0.1, k1=1, T_moy=1.46476, T_max=1.99726, phi=0.399609
+Contraste 100  k0=0.01, k1=1, T_moy=1.82641, T_max=2.96395, phi=0.399609
+Contraste 1000  k0=0.001, k1=1, T_moy=2.1702, T_max=5.95597, phi=0.399609
+
+=== C) Départs de l'optimisation (grille 81 x 81) ===
+  Optimisation  Vide - bande gelee (sans germe) ...
+  Optimisation  Vide + germe fixe au puits ...
+  Optimisation  Vide - bande libre ...
+  Optimisation  Carte fournie - bande libre ...
+
+  Départ                                 T_moy     T_max     phi  temps [s]  admissible
+  Vide - bande gelee (sans germe)      25.5951   26.7057   0.400       35.6  True
+  Vide + germe fixe au puits            1.9609    2.9705   0.400       36.6  True
+  Vide - bande libre                    1.8264    2.9639   0.400       36.5  True
+  Carte fournie - bande libre           1.8630    3.0115   0.399       27.7  True
+
+=== D) Convergence en grille de la conception (réoptimisée) ===
+  Optimisation sur 21 x 21 (n_ajout = 1) ...
+    T_moy = 1.6883  T_max = 3.5590  phi = 0.3988  1 s
+  Optimisation sur 41 x 41 (n_ajout = 2) ...
+    T_moy = 1.6304  T_max = 2.6734  phi = 0.3994  7 s
+  Optimisation sur 81 x 81 (n_ajout = 8) ...
+    T_moy = 1.8264  T_max = 2.9639  phi = 0.3996  34 s
+  Optimisation sur 161 x 161 (n_ajout = 32) ...
+    T_moy = 1.8163  T_max = 2.8286  phi = 0.3998  158 s
+
+=== E) Sensibilité à phi_max (grille 81 x 81) ===
+  Optimisation pour phi_max = 0.2 ...
+    T_moy = 3.7383  T_max = 6.0873  phi = 0.1992  17 s
+  Optimisation pour phi_max = 0.3 ...
+    T_moy = 2.4445  T_max = 4.0835  phi = 0.2996  26 s
+  Optimisation pour phi_max = 0.4 ...
+    T_moy = 1.8264  T_max = 2.9639  phi = 0.3996  36 s
+  Optimisation pour phi_max = 0.5 ...
+    T_moy = 1.3955  T_max = 2.2342  phi = 0.4991  44 s
+
+Terminé en 462 s. Résultats dans resultats_pistes
