@@ -1,7 +1,4 @@
-"""VÉRIFICATION DU LOGICIEL (partie A).   python verification_partie_A.py
-
-(L'énoncé impose la commande « python verification.py » : le petit fichier verification.py
- à côté de celui-ci se contente de lancer ce script. Voir son commentaire.)
+"""VÉRIFICATION DU LOGICIEL (partie A).   python verification.py
 
 Sections : 1) solution manufacturée (ordre 2)   2) bilan d'énergie
            3) monotonie                          4) deux couches (solution exacte 1D)
