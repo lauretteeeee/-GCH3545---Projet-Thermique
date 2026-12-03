@@ -96,7 +96,7 @@ def carte_reference(chemin="carte_test_valide.csv"):
 
 
 
-def verifier_conception(chemin="conception_finale.csv"):
+def verifier_conception(chemin="carte_optimisee.csv"):
     chi = lire_carte(chemin)
     ny, nx = chi.shape
 
